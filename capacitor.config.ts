@@ -12,14 +12,10 @@ const config: CapacitorConfig = {
     allowNavigation: ['*'],
   },
   android: {
-    // 允许混合内容（本地 http scheme 下加载资源）
-    mixedContentMode: 'always_allow',
+    // 允许 WebView 加载混合内容（本地 http scheme 下加载资源）
+    allowMixedContent: true,
     // 允许 WebView 调试（发布时可移除）
-    webviewPreferences: {
-      javaScriptEnabled: true,
-      domStorageEnabled: true,
-      allowFileAccess: true,
-    },
+    webContentsDebuggingEnabled: true,
   },
 };
 
