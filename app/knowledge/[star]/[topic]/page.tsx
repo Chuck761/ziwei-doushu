@@ -33,7 +33,13 @@ export const dynamicParams = false;
 export async function generateStaticParams() {
   const routes = getAllKnowledgeRoutes();
   // URL 用拼音 slug 替代中文，避开 Vercel/CDN 中文路由边界问题
-  return routes.map(r => ({ star: r.slug, topic: r.topic }));
+  const params = routes.map(r => ({ star: r.slug, topic: r.topic }));
+  // 开源版 STAR_DB 被置空，routes 为空数组。静态导出（output: export，用于 APK）
+  // 要求动态路由至少生成一条，因此提供一个占位路由；页面对该路由渲染空状态提示。
+  if (params.length === 0) {
+    return [{ star: 'ziwei', topic: 'overview' }];
+  }
+  return params;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ star: string; topic: string }> }) {
@@ -72,7 +78,22 @@ export default async function KnowledgePage({ params }: { params: Promise<{ star
   const star = SLUG_TO_STAR[slug];
   if (!star) notFound();
   const data = getKnowledge(star, topic as TopicKey);
-  if (!data.exists) notFound();
+  // 开源版论断内容库（STAR_DB）未随源码发布。占位路由渲染空状态提示，
+  // 保证静态导出（APK 打包）能生成该路由，同时不误导用户。
+  if (!data.exists) {
+    return (
+      <div style={{ background: 'var(--bg-page)', minHeight: '100vh', padding: '40px 24px', textAlign: 'center' }}>
+        <div style={{ fontSize: '20px', color: 'var(--ac)', marginBottom: '16px' }}>知识库内容未开源</div>
+        <p style={{ fontSize: '14px', color: 'var(--tx-3)', lineHeight: 1.8 }}>
+          {star} · {data.topicLabel} 的详细论断属于本站核心内容，不在开源范围内。<br />
+          排盘引擎、格局识别与古籍原文完全开放，欢迎用「立即起盘」体验。
+        </p>
+        <Link href="/chart" style={{ display: 'inline-block', marginTop: '24px', fontSize: '13px', color: 'var(--ac)' }}>
+          前往排盘 →
+        </Link>
+      </div>
+    );
+  }
 
   // 同主星其他 topic
   const otherTopicsForStar = ALL_TOPICS.filter(t => t !== topic && getKnowledge(star, t).exists);
