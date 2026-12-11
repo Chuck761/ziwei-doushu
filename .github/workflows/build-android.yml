@@ -25,11 +25,12 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Set up JDK 17
+      # Capacitor 7 的 Android 库以 Java 21 字节码编译，必须用 JDK 21
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       # ubuntu-latest 已预装完整 Android SDK（含 cmdline-tools），无需 setup-android
       # 该 action 内部执行已弃用的 `sdkmanager tools`，在新版 SDK 上会失败
